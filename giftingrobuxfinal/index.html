@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GiftRobux</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #1a1a1a;
+      --bg2:         #242424;
+      --bg3:         #2e2e2e;
+      --card:        #242424;
+      --border:      #3a3a3a;
+      --text:        #f0f0f0;
+      --muted:       #9a9a9a;
+      --accent:      #0066ff;
+      --accent-hover:#0052cc;
+      --green:       #22c55e;
+      --danger:      #ef4444;
+      --gold:        #c9a84c;
+      --gold-light:  #e8d48a;
+      --shadow:      0 4px 24px rgba(0,0,0,0.4);
+      --radius:      14px;
+      --input-bg:    #2e2e2e;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: #111;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-icon { width: 34px; height: 34px; flex-shrink: 0; }
+    .topbar-title { font-size: 1.1rem; font-weight: 900; letter-spacing: -0.01em; color: #fff; }
+    .topbar-title span { color: var(--gold); }
+    .topbar-sub { font-size: 0.78rem; color: var(--muted); margin-left: 4px; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, #111 0%, #1a1a1a 60%, #1c1c2e 100%);
+      text-align: center;
+      padding: 36px 16px 28px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(0,102,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-title {
+      font-size: 1.7rem; font-weight: 900;
+      line-height: 1.2; color: #fff;
+      margin-bottom: 6px;
+    }
+    .hero-title span { color: var(--gold); }
+    .hero-sub {
+      font-size: 0.88rem; color: var(--muted);
+      font-weight: 600; max-width: 340px;
+      margin: 0 auto;
+    }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      max-width: 580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      background: #111;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+    .tab {
+      flex: 1; padding: 10px 0;
+      text-align: center;
+      font-size: 0.88rem; font-weight: 700;
+      border-radius: 7px; cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      color: var(--muted); border: none; background: transparent;
+      font-family: 'Nunito', sans-serif;
+    }
+    .tab.active {
+      background: var(--bg3);
+      color: #fff;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.4);
+    }
+
+    /* ── PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 0.72rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--muted); margin-bottom: 12px;
+    }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 0 14px;
+      transition: border-color 0.2s;
+    }
+    .search-wrap:focus-within { border-color: var(--accent); }
+    .search-wrap .ico-search { width: 17px; height: 17px; color: #666; flex-shrink: 0; }
+    .search-input {
+      flex: 1; border: none; background: transparent;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.97rem; font-weight: 600; color: var(--text);
+      padding: 13px 0; outline: none;
+    }
+    .search-input::placeholder { color: #555; font-weight: 600; }
+    .search-spinner {
+      display: none; width: 20px; height: 20px;
+      border: 2.5px solid #444; border-top-color: var(--accent);
+      border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0;
+    }
+    .search-spinner.show { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── USER CARD ── */
+    .user-card {
+      display: none; align-items: center; gap: 14px;
+      padding: 16px 0 4px;
+    }
+    .user-card.show { display: flex; animation: popIn 0.3s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+
+    .avatar-wrap { position: relative; flex-shrink: 0; }
+    .avatar-ring {
+      width: 72px; height: 72px; border-radius: 50%;
+      border: 2.5px solid var(--accent);
+      overflow: hidden; background: #2a2a3a;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-skeleton {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(90deg, #2a2a2a 25%, #3a3a3a 50%, #2a2a2a 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.1s infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .user-info { flex: 1; }
+    .user-display-name { font-size: 1.05rem; font-weight: 800; line-height: 1.2; color: #fff; }
+    .user-username { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .user-id { font-size: 0.73rem; color: #666; font-weight: 600; margin-top: 2px; }
+    .user-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(0,102,255,0.15); color: #4d8fff;
+      font-size: 0.7rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px; margin-top: 5px;
+      border: 1px solid rgba(0,102,255,0.25);
+    }
+
+    .not-found {
+      display: none; text-align: center;
+      padding: 14px 0 4px; color: var(--danger);
+      font-weight: 700; font-size: 0.9rem;
+    }
+    .not-found.show { display: block; animation: fadeIn 0.2s; }
+
+    /* ── PACKAGES ── */
+    .packages { display: flex; flex-direction: column; gap: 8px; }
+    .pkg {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      background: var(--bg3); position: relative; overflow: hidden;
+    }
+    .pkg:hover { border-color: #555; background: #333; transform: translateY(-1px); }
+    .pkg.selected { border-color: var(--accent); background: rgba(0,102,255,0.08); }
+    .pkg.selected .pkg-check { opacity: 1; transform: scale(1); }
+    .pkg-check {
+      position: absolute; top: 9px; right: 11px;
+      width: 20px; height: 20px;
+      background: var(--accent); color: #fff;
+      border-radius: 50%; font-size: 0.72rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: scale(0.5);
+      transition: opacity 0.2s, transform 0.2s cubic-bezier(.34,1.56,.64,1);
+    }
+    .pkg-left { display: flex; align-items: center; gap: 10px; }
+    .pkg-coin { width: 28px; height: 28px; flex-shrink: 0; }
+    .pkg-robux { font-size: 1rem; font-weight: 800; color: #fff; }
+    .pkg-bonus {
+      font-size: 0.68rem; font-weight: 700;
+      background: rgba(201,168,76,0.18); color: var(--gold);
+      padding: 2px 7px; border-radius: 20px; margin-left: 5px;
+      border: 1px solid rgba(201,168,76,0.25);
+    }
+    .pkg-old { font-size: 0.7rem; color: #555; font-weight: 600; text-decoration: line-through; margin-top: 1px; }
+    .pkg-price { font-size: 0.9rem; font-weight: 800; color: #fff; }
+
+    /* ── PROCEED BUTTON ── */
+    .btn-select-pkg {
+      width: 100%; margin-top: 14px; padding: 14px;
+      background: var(--accent); color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem; font-weight: 800;
+      border: none; border-radius: 11px; cursor: pointer;
+      transition: background 0.2s, transform 0.12s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(0,102,255,0.3);
+    }
+    .btn-select-pkg:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-select-pkg:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── PAYMENT MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; animation: fadeOverlay 0.2s ease; }
+    @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: #1e1e1e;
+      border: 1px solid #3a3a3a;
+      border-radius: 18px;
+      width: 100%; max-width: 420px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      position: relative;
+      animation: slideUp 0.25s cubic-bezier(.34,1.3,.64,1);
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #2e2e2e; border: 1px solid #3a3a3a;
+      cursor: pointer; font-size: 0.9rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .modal-close:hover { background: #3a3a3a; color: #fff; }
+
+    .modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 18px; color: #fff; }
+
+    .method-box {
+      display: flex; align-items: center;
+      border: 1.5px solid var(--accent);
+      border-radius: 10px; padding: 12px 14px;
+      margin-bottom: 14px; gap: 10px;
+      background: rgba(0,102,255,0.08);
+    }
+    .method-icon {
+      width: 32px; height: 22px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-radius: 4px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .method-icon svg { width: 16px; height: 16px; fill: #fff; }
+    .method-label { flex: 1; font-weight: 800; font-size: 0.93rem; color: #fff; }
+    .method-check { color: var(--accent); font-size: 1.1rem; }
+
+    .info-rows {
+      border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; margin-bottom: 14px;
+    }
+    .info-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px; font-size: 0.87rem;
+      background: var(--bg3);
+    }
+    .info-row + .info-row { border-top: 1px solid var(--border); }
+    .info-row .lbl { color: var(--muted); font-weight: 600; }
+    .info-row .val { font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .card-dot { font-size: 0.7rem; color: #666; letter-spacing: 0.05em; }
+
+    .card-inputs { display: none; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .card-inputs.show { display: flex; animation: fadeIn 0.2s; }
+    .ci-group { display: flex; flex-direction: column; gap: 4px; }
+    .ci-label { font-size: 0.73rem; font-weight: 700; color: var(--muted); }
+    .ci-input {
+      font-family: 'Nunito', sans-serif; font-size: 0.92rem; font-weight: 600;
+      padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; background: var(--bg3);
+      color: var(--text); outline: none; transition: border-color 0.2s;
+    }
+    .ci-input:focus { border-color: var(--accent); }
+    .ci-row { display: flex; gap: 8px; }
+    .ci-row .ci-group { flex: 1; }
+
+    .pay-notice {
+      text-align: center; font-size: 0.79rem; color: var(--green);
+      font-weight: 700; margin-bottom: 10px; line-height: 1.4;
+    }
+    .pay-terms {
+      text-align: center; font-size: 0.73rem; color: var(--muted);
+      font-weight: 600; margin-bottom: 16px; line-height: 1.5;
+    }
+    .pay-terms a { color: var(--accent); text-decoration: none; }
+
+    .btn-pay {
+      width: 100%; padding: 14px;
+      background: var(--green); color: #fff;
+      font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800;
+      border: none; border-radius: 12px; cursor: pointer;
+      transition: background 0.2s, transform 0.12s, box-shadow 0.2s;
+      box-shadow: 0 4px 14px rgba(34,197,94,0.25);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-pay:hover:not(:disabled) { background: #16a34a; transform: translateY(-1px); }
+    .btn-pay:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-pay .pay-spinner {
+      display: none; width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    .btn-pay.loading .pay-spinner { display: block; }
+    .btn-pay.loading .pay-text { display: none; }
+
+    /* ── SUCCESS ── */
+    .success-overlay {
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 40px 20px;
+    }
+    .success-overlay.show { display: flex; animation: fadeIn 0.4s; }
+    .success-circle {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(34,197,94,0.25);
+      animation: bounceIn 0.5s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes bounceIn { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+    .success-title { font-size: 1.4rem; font-weight: 900; margin-bottom: 8px; color: #fff; }
+    .success-sub { font-size: 0.9rem; color: var(--muted); font-weight: 600; line-height: 1.5; }
+    .success-sub strong { color: #fff; }
+    .success-sub .s-robux { color: var(--green); font-weight: 800; }
+    .btn-again {
+      margin-top: 22px; padding: 11px 28px;
+      background: var(--accent); color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem; font-weight: 800;
+      border: none; border-radius: 10px; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-again:hover { background: var(--accent-hover); }
+
+    /* ── TRANSACTIONS ── */
+    .tx-empty { text-align: center; padding: 36px 0; color: var(--muted); font-weight: 700; }
+    .tx-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px 0; border-bottom: 1px solid var(--border);
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      object-fit: cover; border: 2px solid var(--border);
+      background: #2a2a3a;
+    }
+    .tx-info { flex: 1; }
+    .tx-name { font-weight: 800; font-size: 0.92rem; color: #fff; }
+    .tx-date { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-top: 1px; }
+    .tx-amount { font-weight: 800; font-size: 0.9rem; color: var(--green); }
+
+    /* ── INFO CARDS ── */
+    .info-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .info-card h3 { font-size: 0.88rem; font-weight: 800; margin-bottom: 5px; color: #fff; }
+    .info-card p { font-size: 0.82rem; color: var(--muted); font-weight: 600; line-height: 1.5; }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center; font-size: 0.7rem; color: #555;
+      padding: 0 16px 20px; line-height: 1.6;
+      max-width: 580px; margin: 0 auto;
+      border-top: 1px solid var(--border); padding-top: 16px;
+    }
+    .footer a { color: var(--accent); text-decoration: none; }
+
+    /* ── CONFETTI ── */
+    .confetti-container {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 999; overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute; opacity: 0;
+      animation: confettiFall 2.5s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    /* ── PREMIUM SECTION ── */
+    .premium-section {
+      max-width: 580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 16px 8px;
+    }
+    .premium-title {
+      font-size: 1rem; font-weight: 800;
+      color: #fff; margin-bottom: 12px;
+    }
+    .premium-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .premium-left { display: flex; flex-direction: column; gap: 10px; }
+    .premium-name {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.97rem; font-weight: 800; color: #fff;
+    }
+    .premium-icon {
+      width: 22px; height: 22px;
+      background: #2e2e2e; border: 1px solid var(--border);
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; color: var(--gold);
+    }
+    .premium-perks { display: flex; flex-direction: column; gap: 6px; }
+    .premium-perk {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; font-weight: 600; color: var(--muted);
+    }
+    .premium-perk::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+    .btn-premium {
+      background: #2e2e2e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem; font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-premium:hover { background: #3a3a3a; border-color: var(--gold); color: var(--gold); }
+
+    /* ── FAQ SECTION ── */
+    .faq-section {
+      max-width: 580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 16px 40px;
+    }
+    .faq-title {
+      font-size: 1rem; font-weight: 800;
+      color: #fff; margin-bottom: 12px;
+    }
+    .faq-list { display: flex; flex-direction: column; gap: 8px; }
+    .faq-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .faq-question {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      cursor: pointer;
+      font-size: 0.9rem; font-weight: 800; color: #fff;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .faq-question:hover { background: var(--bg3); }
+    .faq-chevron {
+      font-size: 0.75rem; color: var(--muted);
+      transition: transform 0.25s;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 18px;
+      font-size: 0.83rem; font-weight: 600;
+      color: var(--muted); line-height: 1.65;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+      padding: 0 18px 16px;
+    }
+    .faq-answer a { color: var(--accent); text-decoration: none; }
+    .faq-answer p + p { margin-top: 8px; }
+
+    /* ── PAYMENT METHOD LIST ── */
+    .pm-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+    .pm-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px; cursor: pointer;
+      background: var(--bg3);
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+    .pm-item:hover { border-color: #555; background: #333; }
+    .pm-item.selected { border-color: var(--accent); background: rgba(0,102,255,0.07); }
+    .pm-icon-wrap {
+      width: 40px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .pm-label { flex: 1; font-size: 0.88rem; font-weight: 700; color: #fff; }
+    .pm-check {
+      font-size: 0.85rem; color: var(--accent); font-weight: 800;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .pm-item.selected .pm-check { opacity: 1; }
+    .pm-details { margin-top: 10px; animation: fadeIn 0.2s ease; }
+
+    /* ── PREMIUM MODAL ── */
+    .prem-modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .prem-modal-overlay.show { display: flex; animation: fadeOverlay 0.2s ease; }
+
+    .prem-modal {
+      background: #1e1e1e;
+      border: 1px solid #3a3a3a;
+      border-radius: 18px;
+      width: 100%; max-width: 440px;
+      padding: 28px 24px 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      position: relative;
+      animation: slideUp 0.25s cubic-bezier(.34,1.3,.64,1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .prem-modal-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #2e2e2e; border: 1px solid #3a3a3a;
+      cursor: pointer; font-size: 0.9rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .prem-modal-close:hover { background: #3a3a3a; color: #fff; }
+
+    .prem-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(201,168,76,0.15);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 0.75rem; font-weight: 800; color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .prem-modal-title { font-size: 1.15rem; font-weight: 900; color: #fff; margin-bottom: 4px; }
+    .prem-modal-sub { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 18px; }
+
+    /* premium search */
+    .prem-step { display: none; }
+    .prem-step.active { display: block; animation: fadeIn 0.2s ease; }
+
+    /* plan cards */
+    .prem-plans { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .prem-plan {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px; cursor: pointer;
+      background: var(--bg3);
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      position: relative; overflow: hidden;
+    }
+    .prem-plan:hover { border-color: #555; background: #333; transform: translateY(-1px); }
+    .prem-plan.selected { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+    .prem-plan.selected .prem-plan-check { opacity: 1; transform: scale(1); }
+    .prem-plan-check {
+      position: absolute; top: 9px; right: 11px;
+      width: 20px; height: 20px;
+      background: var(--gold); color: #111;
+      border-radius: 50%; font-size: 0.72rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: scale(0.5);
+      transition: opacity 0.2s, transform 0.2s cubic-bezier(.34,1.56,.64,1);
+    }
+    .prem-plan-left { display: flex; flex-direction: column; gap: 3px; }
+    .prem-plan-name { font-size: 0.95rem; font-weight: 800; color: #fff; }
+    .prem-plan-desc { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .prem-plan-price { font-size: 0.92rem; font-weight: 800; color: var(--gold); }
+
+    /* premium user display */
+    .prem-user-found {
+      display: none; align-items: center; gap: 12px;
+      padding: 12px 0 4px;
+    }
+    .prem-user-found.show { display: flex; animation: popIn 0.3s cubic-bezier(.34,1.56,.64,1); }
+    .prem-avatar-ring {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 2px solid var(--gold);
+      overflow: hidden; background: #2a2a3a;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .prem-avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+    .prem-avatar-skel {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(90deg, #2a2a2a 25%, #3a3a3a 50%, #2a2a2a 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.1s infinite; flex-shrink: 0;
+    }
+    .prem-user-info { flex: 1; }
+    .prem-user-name { font-size: 0.97rem; font-weight: 800; color: #fff; }
+    .prem-user-uname { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .prem-user-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(201,168,76,0.15); color: var(--gold);
+      font-size: 0.68rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 20px; margin-top: 4px;
+      border: 1px solid rgba(201,168,76,0.3);
+    }
+    .prem-not-found {
+      display: none; text-align: center;
+      padding: 10px 0 2px; color: var(--danger);
+      font-weight: 700; font-size: 0.88rem;
+    }
+    .prem-not-found.show { display: block; }
+
+    /* premium success */
+    .prem-success { display: none; flex-direction: column; align-items: center; text-align: center; padding: 20px 0 0; }
+    .prem-success.show { display: flex; animation: fadeIn 0.4s; }
+    .prem-success-circle {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--gold), #a07830);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(201,168,76,0.25);
+      animation: bounceIn 0.5s cubic-bezier(.34,1.56,.64,1);
+    }
+    .prem-success-title { font-size: 1.25rem; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .prem-success-sub { font-size: 0.85rem; color: var(--muted); font-weight: 600; line-height: 1.5; }
+    .prem-success-sub strong { color: #fff; }
+    .prem-success-sub .s-gold { color: var(--gold); font-weight: 800; }
+    .btn-prem-again {
+      margin-top: 18px; padding: 10px 24px;
+      background: var(--gold); color: #111;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem; font-weight: 800;
+      border: none; border-radius: 10px; cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-prem-again:hover { opacity: 0.85; }
+
+    .btn-prem-pay {
+      width: 100%; padding: 14px;
+      background: var(--gold); color: #111;
+      font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800;
+      border: none; border-radius: 12px; cursor: pointer;
+      transition: opacity 0.2s, transform 0.12s;
+      box-shadow: 0 4px 14px rgba(201,168,76,0.25);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-prem-pay:hover:not(:disabled) { opacity: 0.85; transform: translateY(-1px); }
+    .btn-prem-pay:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-prem-pay .pay-spinner { display: none; width: 18px; height: 18px; border: 2.5px solid rgba(0,0,0,0.25); border-top-color: #111; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    .btn-prem-pay.loading .pay-spinner { display: block; }
+    .btn-prem-pay.loading .pay-text { display: none; }
+
+    .prem-divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    @media (max-width: 480px) {
+      .topbar-sub { display: none; }
+      .card { padding: 16px; }
+      .modal { padding: 22px 16px 18px; }
+      .hero-title { font-size: 1.4rem; }
+      .premium-card { flex-direction: column; align-items: flex-start; }
+      .btn-premium { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <svg class="topbar-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e8d48a"/>
+        <stop offset="50%" stop-color="#c9a84c"/>
+        <stop offset="100%" stop-color="#a07830"/>
+      </linearGradient>
+    </defs>
+    <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" fill="url(#g1)" />
+    <polygon points="50,14 85,32 85,68 50,86 15,68 15,32" fill="#1a1a1a" />
+    <polygon points="50,22 79,38 79,62 50,78 21,62 21,38" fill="url(#g1)" />
+    <rect x="36" y="36" width="28" height="28" fill="#1a1a1a" rx="2"/>
+  </svg>
+  <span class="topbar-title">Gift<span>Robux</span></span>
+  <span class="topbar-sub">Send up to 25% more Robux to friends and family!</span>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-title">Enjoy up to <span>25% more</span> Robux</div>
+  <div class="hero-sub">Send Robux directly to any Roblox account — no gift cards needed.</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('send')">Send Gift</button>
+    <button class="tab" onclick="switchTab('recent')">Recent Transactions</button>
+  </div>
+
+  <!-- SEND PANEL -->
+  <div class="panel active" id="panel-send">
+
+    <!-- SUCCESS -->
+    <div class="success-overlay" id="success-overlay">
+      <div class="success-circle">🎉</div>
+      <div class="success-title">Gift Sent!</div>
+      <div class="success-sub">
+        You've successfully sent <span class="s-robux" id="s-robux"></span>
+        to <strong id="s-user"></strong>!<br/>
+        They'll receive it shortly.
+      </div>
+      <button class="btn-again" onclick="resetForm()">Send Another Gift</button>
+    </div>
+
+    <!-- FORM -->
+    <div id="form-wrap">
+
+      <!-- SEARCH CARD -->
+      <div class="card">
+        <div class="section-title">Sending to</div>
+        <div class="search-wrap">
+          <svg class="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            class="search-input" id="username-input" type="text"
+            placeholder="Search Roblox username..."
+            oninput="onSearch(this.value)" autocomplete="off"
+          />
+          <div class="search-spinner" id="search-spinner"></div>
+        </div>
+
+        <div class="user-card" id="user-card">
+          <div class="avatar-wrap">
+            <div id="avatar-skeleton" class="avatar-skeleton" style="display:none"></div>
+            <div class="avatar-ring" id="avatar-ring" style="display:none">
+              <img id="avatar-img" src="" alt="avatar"/>
+            </div>
+          </div>
+          <div class="user-info">
+            <div class="user-display-name" id="user-display-name">—</div>
+            <div class="user-username" id="user-username">@—</div>
+            <div class="user-id" id="user-id"></div>
+            <span class="user-badge">✓ Roblox User Found</span>
+          </div>
+        </div>
+        <div class="not-found" id="not-found">⚠️ User not found. Check the username and try again.</div>
+      </div>
+
+      <!-- PACKAGES CARD -->
+      <div class="card" id="packages-card" style="display:none">
+        <div class="section-title">Robux packages</div>
+        <div class="packages" id="packages-list"></div>
+        <button class="btn-select-pkg" id="btn-proceed" disabled onclick="openPayModal()">
+          Proceed to Payment →
+        </button>
+      </div>
+
+    </div><!-- /form-wrap -->
+
+    <!-- INFO CARDS -->
+    <div class="info-cards" id="info-cards">
+      <div class="info-card">
+        <h3>🌍 What's Roblox?</h3>
+        <p>Roblox is a global platform where millions of people create, play, and connect. Robux is the virtual currency that lets users customize their avatar, access experiences, and more.</p>
+      </div>
+      <div class="info-card">
+        <h3>🎁 What's GiftRobux?</h3>
+        <p>Send Robux directly to any Roblox account — no codes or gift cards needed. Just search their username, pick a package, and pay.</p>
+      </div>
+      <div class="info-card">
+        <h3>❓ Don't know the person?</h3>
+        <p>If you don't know the person sharing the link, ignore it and contact <a href="#" style="color:var(--accent)">Roblox support</a>.</p>
+      </div>
+    </div>
+
+  </div><!-- /panel-send -->
+
+  <!-- RECENT PANEL -->
+  <div class="panel" id="panel-recent">
+    <div class="card">
+      <div class="section-title">Recent Transactions</div>
+      <div id="tx-list"><div class="tx-empty">No transactions yet.<br/>Send your first Robux gift!</div></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- PREMIUM SECTION -->
+<div class="premium-section">
+  <div class="premium-title">Enjoy exclusive perks</div>
+  <div class="premium-card">
+    <div class="premium-left">
+      <div class="premium-name">
+        <div class="premium-icon">𝐏</div>
+        Get Roblox Premium
+      </div>
+      <div class="premium-perks">
+        <div class="premium-perk">1,000 Robux each month</div>
+        <div class="premium-perk">Up to 35% more on Robux purchases</div>
+        <div class="premium-perk">Trade, resell and publish avatar items</div>
+      </div>
+    </div>
+    <button class="btn-premium" onclick="openPremModal()">$9.99/month</button>
+  </div>
+</div>
+
+<!-- FAQ SECTION -->
+<div class="faq-section">
+  <div class="faq-title">FAQ</div>
+  <div class="faq-list">
+
+    <div class="faq-item open">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        What are Robux?
+        <span class="faq-chevron">▲</span>
+      </div>
+      <div class="faq-answer">
+        <p>Robux is the virtual currency that can be purchased using your local currency or with Roblox Gift Card credits. It allows users to customize their avatar and purchase special abilities and items in experiences.</p>
+      </div>
+    </div>
+
+    <div class="faq-item open">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        Where are my Robux?
+        <span class="faq-chevron">▲</span>
+      </div>
+      <div class="faq-answer">
+        <p>Your Robux balance and transaction history can be found under <strong style="color:#fff">My Transactions</strong>.</p>
+        <p>In the desktop and mobile app, you can find your Robux balance by logging into the account where the Robux were purchased or earned, tapping on the Robux icon at the top right of the app, and see your balance displayed at the top.</p>
+        <p>On the web browser, log in to the account where the Robux were purchased or earned and your Robux balance is shown in the upper right corner.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        Do Robux expire?
+        <span class="faq-chevron">▲</span>
+      </div>
+      <div class="faq-answer">
+        <p>Robux do not expire. Once purchased, they will remain in the user's account until they are spent. Users can hold onto and utilize their Robux at any time.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-question" onclick="toggleFaq(this)">
+        How to redeem your gift card?
+        <span class="faq-chevron">▲</span>
+      </div>
+      <div class="faq-answer">
+        <p>Roblox Gift Cards can be redeemed in a browser at <a href="https://www.roblox.com/redeem" target="_blank">roblox.com/redeem</a>.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  Robux is provided to you by Roblox. When you purchase Robux, you receive a limited, non-refundable, non-transferable, revocable license to use Robux, which has no real-currency value. By continuing, you confirm you are over 18 and agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- PREMIUM GIFT MODAL -->
+<div class="prem-modal-overlay" id="prem-modal-overlay">
+  <div class="prem-modal">
+    <button class="prem-modal-close" onclick="closePremModal()">✕</button>
+
+    <!-- SUCCESS STATE -->
+    <div class="prem-success" id="prem-success">
+      <div class="prem-success-circle">👑</div>
+      <div class="prem-success-title">Premium Gifted!</div>
+      <div class="prem-success-sub">
+        You've gifted <span class="s-gold" id="ps-plan"></span><br/>
+        to <strong id="ps-user"></strong>!<br/>
+        They'll receive it shortly.
+      </div>
+      <button class="btn-prem-again" onclick="resetPremModal()">Gift Another</button>
+    </div>
+
+    <!-- FORM STATE -->
+    <div id="prem-form">
+      <div class="prem-badge">👑 Roblox Premium</div>
+      <div class="prem-modal-title">Gift Roblox Premium</div>
+      <div class="prem-modal-sub">Search a username and choose a plan to gift.</div>
+
+      <!-- STEP 1: Search -->
+      <div class="prem-step active" id="prem-step-1">
+        <div class="section-title">Sending to</div>
+        <div class="search-wrap">
+          <svg class="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            class="search-input" id="prem-username-input" type="text"
+            placeholder="Search Roblox username..."
+            oninput="onPremSearch(this.value)" autocomplete="off"
+          />
+          <div class="search-spinner" id="prem-search-spinner"></div>
+        </div>
+
+        <div class="prem-user-found" id="prem-user-found">
+          <div id="prem-avatar-skel" class="prem-avatar-skel" style="display:none"></div>
+          <div class="prem-avatar-ring" id="prem-avatar-ring" style="display:none">
+            <img id="prem-avatar-img" src="" alt="avatar"/>
+          </div>
+          <div class="prem-user-info">
+            <div class="prem-user-name" id="prem-display-name">—</div>
+            <div class="prem-user-uname" id="prem-username-disp">@—</div>
+            <span class="prem-user-badge">✓ Roblox User Found</span>
+          </div>
+        </div>
+        <div class="prem-not-found" id="prem-not-found">⚠️ User not found. Try again.</div>
+
+        <button class="btn-select-pkg" id="prem-btn-next" disabled onclick="goToPremStep2()" style="margin-top:14px;">
+          Choose a Plan →
+        </button>
+      </div>
+
+      <!-- STEP 2: Plan + Payment -->
+      <div class="prem-step" id="prem-step-2">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+          <button onclick="goToPremStep1()" style="background:#2e2e2e;border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--muted);font-family:Nunito,sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;">← Back</button>
+          <span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Select a plan</span>
+        </div>
+
+        <div class="prem-plans">
+          <div class="prem-plan" onclick="pickPremPlan(this,'Premium 1000','$9.99/month','1,000 Robux each month + 35% more on purchases','9.99')">
+            <div class="prem-plan-left">
+              <div class="prem-plan-name">Premium 1000</div>
+              <div class="prem-plan-desc">1,000 Robux/month · 35% more on purchases</div>
+            </div>
+            <div class="prem-plan-price">$9.99/mo</div>
+            <div class="prem-plan-check">✓</div>
+          </div>
+          <div class="prem-plan" onclick="pickPremPlan(this,'Premium 2200','$19.99/month','2,200 Robux each month + 35% more on purchases','19.99')">
+            <div class="prem-plan-left">
+              <div class="prem-plan-name">Premium 2200</div>
+              <div class="prem-plan-desc">2,200 Robux/month · 35% more on purchases</div>
+            </div>
+            <div class="prem-plan-price">$19.99/mo</div>
+            <div class="prem-plan-check">✓</div>
+          </div>
+          <div class="prem-plan" onclick="pickPremPlan(this,'Premium 4500','$39.99/month','4,500 Robux each month + 35% more on purchases','39.99')">
+            <div class="prem-plan-left">
+              <div class="prem-plan-name">Premium 4500</div>
+              <div class="prem-plan-desc">4,500 Robux/month · 35% more on purchases</div>
+            </div>
+            <div class="prem-plan-price">$39.99/mo</div>
+            <div class="prem-plan-check">✓</div>
+          </div>
+        </div>
+
+        <div class="prem-divider"></div>
+
+        <!-- Payment info rows -->
+        <div class="info-rows" style="margin-bottom:12px;">
+          <div class="info-row">
+            <span class="lbl">Email</span>
+            <span class="val">s*****@gmail.com</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">Pay with</span>
+            <span class="val">
+              <span style="color:#ef4444;font-size:0.6rem;">●●●●</span>
+              <span class="card-dot">——</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="pay-notice">Subscription renews monthly. Cancel anytime.</div>
+        <div class="pay-terms" style="margin-bottom:14px;">
+          By completing this purchase you agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+        </div>
+
+        <button class="btn-prem-pay" id="btn-prem-pay" disabled onclick="doPremPayment()">
+          <div class="pay-spinner"></div>
+          <span class="pay-text" id="prem-pay-text">Select a plan</span>
+        </button>
+      </div>
+
+    </div><!-- /prem-form -->
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closePayModal()">✕</button>
+    <div class="modal-title">Payment method</div>
+
+    <!-- STEP A: Choose payment method -->
+    <div id="pay-step-a">
+      <div class="pm-list">
+
+        <div class="pm-item" onclick="selectPayMethod('gcash')" id="pm-gcash">
+          <div class="pm-icon-wrap" style="background:#0070d2;">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
+              <circle cx="20" cy="20" r="20" fill="#0070d2"/>
+              <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="11" font-weight="bold" font-family="Arial">G</text>
+              <circle cx="20" cy="20" r="12" fill="none" stroke="#fff" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <span class="pm-label">GCash</span>
+          <span class="pm-check" id="pm-check-gcash">✓</span>
+        </div>
+
+        <div class="pm-item" onclick="selectPayMethod('card')" id="pm-card">
+          <div class="pm-icon-wrap" style="background:#1a1a2e; gap:2px; padding:0 5px;">
+            <svg width="20" height="14" viewBox="0 0 40 28" fill="none"><rect width="40" height="28" rx="4" fill="#1A56DB"/><text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="11" font-weight="900" font-family="Arial">VISA</text></svg>
+            <svg width="16" height="14" viewBox="0 0 32 28" fill="none"><circle cx="11" cy="14" r="11" fill="#EB001B"/><circle cx="21" cy="14" r="11" fill="#F79E1B"/><path d="M16 5.8a11 11 0 010 16.4A11 11 0 0116 5.8z" fill="#FF5F00"/></svg>
+            <svg width="18" height="14" viewBox="0 0 38 28" fill="none"><rect width="38" height="28" rx="4" fill="#fff" stroke="#ddd"/><text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" fill="#003087" font-size="7" font-weight="900" font-family="Arial">DISCOVER</text></svg>
+            <svg width="18" height="14" viewBox="0 0 38 28" fill="none"><rect width="38" height="28" rx="4" fill="#016FD0"/><text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="7" font-weight="900" font-family="Arial">AMEX</text></svg>
+          </div>
+          <span class="pm-label">Credit / Debit Card</span>
+          <span class="pm-check" id="pm-check-card">✓</span>
+        </div>
+
+        <div class="pm-item" onclick="selectPayMethod('grabpay')" id="pm-grabpay">
+          <div class="pm-icon-wrap" style="background:#00b14f;">
+            <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="20" fill="#00b14f"/>
+              <text x="50%" y="57%" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="9" font-weight="bold" font-family="Arial">Grab</text>
+            </svg>
+          </div>
+          <span class="pm-label">GrabPay</span>
+          <span class="pm-check" id="pm-check-grabpay">✓</span>
+        </div>
+
+        <div class="pm-item" onclick="selectPayMethod('paypal')" id="pm-paypal">
+          <div class="pm-icon-wrap" style="background:#003087;">
+            <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="20" fill="#003087"/>
+              <text x="50%" y="57%" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="9" font-weight="bold" font-family="Arial">PP</text>
+            </svg>
+          </div>
+          <span class="pm-label">PayPal</span>
+          <span class="pm-check" id="pm-check-paypal">✓</span>
+        </div>
+
+        <div class="pm-item" onclick="selectPayMethod('roblox')" id="pm-roblox">
+          <div class="pm-icon-wrap" style="background:#111;">
+            <svg viewBox="0 0 100 100" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e8d48a"/><stop offset="100%" stop-color="#c9a84c"/></linearGradient></defs>
+              <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" fill="url(#rg)"/>
+              <polygon points="50,14 85,32 85,68 50,86 15,68 15,32" fill="#111"/>
+              <rect x="36" y="36" width="28" height="28" fill="url(#rg)" rx="2"/>
+            </svg>
+          </div>
+          <span class="pm-label">Redeem Roblox Card</span>
+          <span class="pm-check" id="pm-check-roblox">✓</span>
+        </div>
+
+        <div class="pm-item" onclick="selectPayMethod('other')" id="pm-other">
+          <div class="pm-icon-wrap" style="background:#2e2e2e;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.8">
+              <rect x="1" y="4" width="22" height="16" rx="3"/>
+              <line x1="1" y1="10" x2="23" y2="10"/>
+            </svg>
+          </div>
+          <span class="pm-label">Other</span>
+          <span class="pm-check" id="pm-check-other">✓</span>
+        </div>
+
+      </div><!-- /pm-list -->
+
+      <!-- Details row shown after selection -->
+      <div class="pm-details" id="pm-details" style="display:none;">
+        <div class="info-rows">
+          <div class="info-row">
+            <span class="lbl">Account</span>
+            <span class="val" id="pm-account-val">—</span>
+          </div>
+          <div class="info-row">
+            <span class="lbl">Reference #</span>
+            <span class="val" id="pm-ref-val" style="font-size:0.8rem;color:#666;">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pay-notice" style="margin-top:12px;">Please allow 3–5 days to receive your Robux after payment.</div>
+      <div class="pay-terms">
+        By completing this purchase you agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+      </div>
+
+      <button class="btn-pay" id="btn-pay" onclick="doPayment()" disabled>
+        <div class="pay-spinner"></div>
+        <span class="pay-text" id="pay-text">Select a payment method</span>
+      </button>
+    </div><!-- /pay-step-a -->
+
+  </div>
+</div>
+
+<script>
+// ── PACKAGES (USD prices) ─────────────────────────────────────────────────────
+const PACKAGES = [
+  { robux:24000, old:22500, bonus:'+1500 more', price:'$199.99', raw:19999 },
+  { robux:11000, old:10000, bonus:'+1000 more', price:'$99.99',  raw:9999  },
+  { robux: 5250, old: 4500, bonus:'+750 more',  price:'$49.99',  raw:4999  },
+  { robux: 2000, old: 1700, bonus:'+300 more',  price:'$19.99',  raw:1999  },
+  { robux: 1000, old:  800, bonus:'+200 more',  price:'$9.99',   raw:999   },
+  { robux:  500, old:  400, bonus:'+100 more',  price:'$4.99',   raw:499   },
+];
+
+const COIN_SVG = `<svg class="pkg-coin" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8d48a"/>
+      <stop offset="50%" stop-color="#c9a84c"/>
+      <stop offset="100%" stop-color="#a07830"/>
+    </linearGradient>
+  </defs>
+  <polygon points="50,5 91,27.5 91,72.5 50,95 9,72.5 9,27.5" fill="url(#cg)"/>
+  <polygon points="50,15 83,33 83,67 50,85 17,67 17,33" fill="#111"/>
+  <polygon points="50,23 77,39 77,61 50,77 23,61 23,39" fill="url(#cg)"/>
+  <rect x="37" y="37" width="26" height="26" fill="#111" rx="2"/>
+</svg>`;
+
+let currentUser  = null;
+let selectedPkg  = null;
+let cardSaved    = false;
+let savedLast4   = '——';
+let transactions = [];
+let searchTimer  = null;
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',(i===0&&t==='send')||(i===1&&t==='recent')));
+  document.getElementById('panel-send').classList.toggle('active',t==='send');
+  document.getElementById('panel-recent').classList.toggle('active',t==='recent');
+  if(t==='recent') renderTx();
+}
+
+// ── ROBLOX API ────────────────────────────────────────────────────────────────
+async function robloxFetch(url, options = {}) {
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const method  = options.method || 'GET';
+  const body    = options.body   || null;
+
+  if (isLocal) {
+    const path = url.replace('https://', '/roblox/');
+    const fetchOpts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) fetchOpts.body = JSON.stringify(body);
+    const r = await fetch(path, fetchOpts);
+    return r.json();
+  } else {
+    if (method === 'POST') {
+      const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(7000),
+      });
+      return r.json();
+    }
+    try {
+      const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+      const r = await fetch(proxy, { signal: AbortSignal.timeout(6000) });
+      const j = await r.json();
+      return JSON.parse(j.contents);
+    } catch(e) {
+      const r2 = await fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(6000) });
+      return r2.json();
+    }
+  }
+}
+
+async function lookupUser(username) {
+  const data = await robloxFetch(
+    'https://users.roblox.com/v1/usernames/users',
+    { method: 'POST', body: { usernames: [username], excludeBannedUsers: false } }
+  );
+  if (!data || !data.data || !data.data.length) return null;
+  return data.data.find(u => u.name.toLowerCase() === username.toLowerCase()) || null;
+}
+
+async function getAvatar(userId) {
+  const data = await robloxFetch(
+    `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`
+  );
+  if (!data || !data.data || !data.data[0]) return null;
+  const cdnUrl = data.data[0].imageUrl;
+  if (!cdnUrl) return null;
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (isLocal) return `/img-proxy?url=${encodeURIComponent(cdnUrl)}`;
+  return cdnUrl;
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────────
+function onSearch(val) {
+  clearTimeout(searchTimer);
+  const q = val.trim();
+  hideUser(); hidePackages(); hideNotFound();
+  if (!q) { showInfo(); return; }
+  searchTimer = setTimeout(() => {
+    showSpinner(true);
+    doSearch(q);
+  }, 420);
+}
+
+async function doSearch(q) {
+  try {
+    const user = await lookupUser(q);
+    showSpinner(false);
+    if (!user) { showNotFound(); return; }
+    let avatarUrl = null;
+    try { avatarUrl = await getAvatar(user.id); } catch(e){}
+    showUser({ id: user.id, display: user.displayName || user.name, name: user.name, avatar: avatarUrl });
+  } catch(e) {
+    showSpinner(false);
+    showUser(fallbackUser(q));
+  }
+}
+
+function fallbackUser(q) {
+  return { id: null, display: q.charAt(0).toUpperCase() + q.slice(1), name: q, avatar: null };
+}
+
+function showSpinner(v) {
+  document.getElementById('search-spinner').classList.toggle('show', v);
+}
+
+function showUser(u) {
+  currentUser = u;
+  document.getElementById('user-display-name').textContent = u.display;
+  document.getElementById('user-username').textContent = '@' + u.name;
+  document.getElementById('user-id').textContent = u.id ? `ID: ${u.id}` : '';
+  document.getElementById('not-found').classList.remove('show');
+
+  const skeleton = document.getElementById('avatar-skeleton');
+  const ring     = document.getElementById('avatar-ring');
+  const img      = document.getElementById('avatar-img');
+
+  skeleton.style.display = 'block';
+  ring.style.display     = 'none';
+
+  if (u.avatar) {
+    const tmp = new Image();
+    tmp.onload = () => { skeleton.style.display = 'none'; img.src = u.avatar; ring.style.display = 'flex'; };
+    tmp.onerror = () => { skeleton.style.display = 'none'; img.src = makeInitialsAvatar(u.display); ring.style.display = 'flex'; };
+    tmp.src = u.avatar;
+  } else {
+    setTimeout(() => { skeleton.style.display = 'none'; img.src = makeInitialsAvatar(u.display); ring.style.display = 'flex'; }, 600);
+  }
+
+  document.getElementById('user-card').classList.add('show');
+  document.getElementById('info-cards').style.display = 'none';
+  showPackages();
+}
+
+function makeInitialsAvatar(name) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 150;
+  const ctx = c.getContext('2d');
+  const colors = ['#4f7ee0','#9b59b6','#e67e22','#27ae60','#e74c3c','#1abc9c'];
+  ctx.fillStyle = colors[name.charCodeAt(0) % colors.length];
+  ctx.fillRect(0,0,150,150);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 64px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(name.charAt(0).toUpperCase(), 75, 78);
+  return c.toDataURL();
+}
+
+function hideUser() { document.getElementById('user-card').classList.remove('show'); currentUser = null; }
+function showNotFound() { document.getElementById('not-found').classList.add('show'); document.getElementById('info-cards').style.display = 'none'; }
+function hideNotFound() { document.getElementById('not-found').classList.remove('show'); }
+function showInfo() { document.getElementById('info-cards').style.display = 'flex'; document.getElementById('info-cards').style.flexDirection = 'column'; }
+
+// ── PACKAGES ──────────────────────────────────────────────────────────────────
+function showPackages() {
+  const list = document.getElementById('packages-list');
+  list.innerHTML = '';
+  PACKAGES.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'pkg';
+    d.innerHTML = `
+      ${COIN_SVG}
+      <div class="pkg-left" style="flex:1; margin-left:4px;">
+        <div>
+          <span class="pkg-robux">${p.robux.toLocaleString()} Robux</span>
+          <span class="pkg-bonus">${p.bonus}</span>
+          <div class="pkg-old">${p.old.toLocaleString()} on other platforms</div>
+        </div>
+      </div>
+      <span class="pkg-price">${p.price}</span>
+      <div class="pkg-check">✓</div>
+    `;
+    d.onclick = () => pickPkg(d, p);
+    list.appendChild(d);
+  });
+  document.getElementById('packages-card').style.display = 'block';
+  document.getElementById('btn-proceed').disabled = true;
+  selectedPkg = null;
+}
+
+function hidePackages() { document.getElementById('packages-card').style.display = 'none'; }
+
+function pickPkg(el, p) {
+  document.querySelectorAll('.pkg').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPkg = p;
+  document.getElementById('btn-proceed').disabled = false;
+}
+
+// ── PAYMENT METHOD SELECTION ──────────────────────────────────────────────────
+const PM_FAKE = {
+  gcash:   { account: '09*****890', ref: 'GC-' + Math.floor(Math.random()*9000000+1000000) },
+  card:    { account: '•••• •••• •••• 4242', ref: 'TXN-' + Math.floor(Math.random()*9000000+1000000) },
+  grabpay: { account: 'grab****@email.com', ref: 'GP-' + Math.floor(Math.random()*9000000+1000000) },
+  paypal:  { account: 'p*****@paypal.com', ref: 'PP-' + Math.floor(Math.random()*9000000+1000000) },
+  roblox:  { account: 'RBXCARD-****-****', ref: 'RBX-' + Math.floor(Math.random()*9000000+1000000) },
+  other:   { account: 'Alternative method', ref: 'OTH-' + Math.floor(Math.random()*9000000+1000000) },
+};
+let selectedPayMethod = null;
+
+function selectPayMethod(key) {
+  selectedPayMethod = key;
+  document.querySelectorAll('.pm-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('pm-' + key).classList.add('selected');
+
+  const fake = PM_FAKE[key];
+  document.getElementById('pm-account-val').textContent = fake.account;
+  document.getElementById('pm-ref-val').textContent = fake.ref;
+  document.getElementById('pm-details').style.display = 'block';
+
+  const btn = document.getElementById('btn-pay');
+  btn.disabled = false;
+  document.getElementById('pay-text').textContent = `Pay ${selectedPkg ? selectedPkg.price : ''}`;
+}
+
+function openPayModal() {
+  if (!selectedPkg || !currentUser) return;
+  // reset method selection
+  selectedPayMethod = null;
+  document.querySelectorAll('.pm-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById('pm-details').style.display = 'none';
+  document.getElementById('btn-pay').disabled = true;
+  document.getElementById('pay-text').textContent = 'Select a payment method';
+  document.getElementById('modal-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePayModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closePayModal();
+});
+
+function toggleCardInputs() { document.getElementById('card-inputs').classList.toggle('show'); }
+
+function saveCard() {
+  const num  = document.getElementById('ci-num').value.replace(/\s/g,'');
+  const exp  = document.getElementById('ci-exp').value;
+  const cvv  = document.getElementById('ci-cvv').value;
+  const name = document.getElementById('ci-name').value.trim();
+  if (num.length < 16 || !exp || cvv.length < 3 || !name) { alert('Please fill in all card details.'); return; }
+  savedLast4 = num.slice(-4);
+  cardSaved  = true;
+  document.getElementById('modal-card-last').textContent = `•••• ${savedLast4}`;
+  document.getElementById('card-inputs').classList.remove('show');
+}
+
+async function doPayment() {
+  const btn = document.getElementById('btn-pay');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  await delay(2400);
+  btn.classList.remove('loading');
+  btn.disabled = false;
+  closePayModal();
+  transactions.unshift({ user: { ...currentUser }, pkg: { ...selectedPkg }, date: new Date() });
+  document.getElementById('s-robux').textContent = `${selectedPkg.robux.toLocaleString()} Robux`;
+  document.getElementById('s-user').textContent  = currentUser.display;
+  document.getElementById('form-wrap').style.display  = 'none';
+  document.getElementById('info-cards').style.display = 'none';
+  document.getElementById('success-overlay').classList.add('show');
+  spawnConfetti();
+}
+
+// ── PREMIUM MODAL ─────────────────────────────────────────────────────────────
+let premCurrentUser  = null;
+let premSelectedPlan = null;
+let premSearchTimer  = null;
+
+function openPremModal() {
+  document.getElementById('prem-modal-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePremModal() {
+  document.getElementById('prem-modal-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('prem-modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closePremModal();
+});
+
+function goToPremStep1() {
+  document.getElementById('prem-step-1').classList.add('active');
+  document.getElementById('prem-step-2').classList.remove('active');
+}
+
+function goToPremStep2() {
+  if (!premCurrentUser) return;
+  document.getElementById('prem-step-1').classList.remove('active');
+  document.getElementById('prem-step-2').classList.add('active');
+}
+
+function onPremSearch(val) {
+  clearTimeout(premSearchTimer);
+  const q = val.trim();
+  hidePremUser();
+  document.getElementById('prem-not-found').classList.remove('show');
+  document.getElementById('prem-btn-next').disabled = true;
+  if (!q) return;
+  premSearchTimer = setTimeout(() => {
+    document.getElementById('prem-search-spinner').classList.add('show');
+    doPremSearch(q);
+  }, 420);
+}
+
+async function doPremSearch(q) {
+  try {
+    const user = await lookupUser(q);
+    document.getElementById('prem-search-spinner').classList.remove('show');
+    if (!user) { document.getElementById('prem-not-found').classList.add('show'); return; }
+    let avatarUrl = null;
+    try { avatarUrl = await getAvatar(user.id); } catch(e) {}
+    showPremUser({ id: user.id, display: user.displayName || user.name, name: user.name, avatar: avatarUrl });
+  } catch(e) {
+    document.getElementById('prem-search-spinner').classList.remove('show');
+    showPremUser({ id: null, display: q.charAt(0).toUpperCase()+q.slice(1), name: q, avatar: null });
+  }
+}
+
+function showPremUser(u) {
+  premCurrentUser = u;
+  document.getElementById('prem-display-name').textContent = u.display;
+  document.getElementById('prem-username-disp').textContent = '@' + u.name;
+
+  const skel = document.getElementById('prem-avatar-skel');
+  const ring = document.getElementById('prem-avatar-ring');
+  const img  = document.getElementById('prem-avatar-img');
+
+  skel.style.display = 'block'; ring.style.display = 'none';
+
+  if (u.avatar) {
+    const tmp = new Image();
+    tmp.onload  = () => { skel.style.display = 'none'; img.src = u.avatar; ring.style.display = 'flex'; };
+    tmp.onerror = () => { skel.style.display = 'none'; img.src = makeInitialsAvatar(u.display); ring.style.display = 'flex'; };
+    tmp.src = u.avatar;
+  } else {
+    setTimeout(() => { skel.style.display = 'none'; img.src = makeInitialsAvatar(u.display); ring.style.display = 'flex'; }, 600);
+  }
+
+  document.getElementById('prem-user-found').classList.add('show');
+  document.getElementById('prem-btn-next').disabled = false;
+}
+
+function hidePremUser() {
+  document.getElementById('prem-user-found').classList.remove('show');
+  premCurrentUser = null;
+}
+
+function pickPremPlan(el, name, price, desc, raw) {
+  document.querySelectorAll('.prem-plan').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  premSelectedPlan = { name, price, desc, raw };
+  const btn = document.getElementById('btn-prem-pay');
+  btn.disabled = false;
+  document.getElementById('prem-pay-text').textContent = `Gift ${price}`;
+}
+
+async function doPremPayment() {
+  if (!premCurrentUser || !premSelectedPlan) return;
+  const btn = document.getElementById('btn-prem-pay');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  await delay(2400);
+  btn.classList.remove('loading');
+  btn.disabled = false;
+
+  // Add to transactions
+  transactions.unshift({
+    user: { ...premCurrentUser },
+    pkg: { robux: 0, price: premSelectedPlan.price, label: premSelectedPlan.name },
+    date: new Date(),
+    isPremium: true,
+    premPlan: premSelectedPlan.name,
+  });
+
+  // Show success
+  document.getElementById('ps-plan').textContent = premSelectedPlan.name + ' (' + premSelectedPlan.price + ')';
+  document.getElementById('ps-user').textContent = premCurrentUser.display;
+  document.getElementById('prem-form').style.display = 'none';
+  document.getElementById('prem-success').classList.add('show');
+  spawnConfetti();
+}
+
+function resetPremModal() {
+  document.getElementById('prem-success').classList.remove('show');
+  document.getElementById('prem-form').style.display = 'block';
+  document.getElementById('prem-username-input').value = '';
+  hidePremUser();
+  document.getElementById('prem-not-found').classList.remove('show');
+  document.getElementById('prem-btn-next').disabled = true;
+  document.querySelectorAll('.prem-plan').forEach(x => x.classList.remove('selected'));
+  premSelectedPlan = null;
+  premCurrentUser  = null;
+  document.getElementById('prem-pay-text').textContent = 'Select a plan';
+  document.getElementById('btn-prem-pay').disabled = true;
+  goToPremStep1();
+}
+
+function toggleFaq(el) {
+  const item = el.closest('.faq-item');
+  item.classList.toggle('open');
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function resetForm() {
+  document.getElementById('success-overlay').classList.remove('show');
+  document.getElementById('form-wrap').style.display = 'block';
+  showInfo();
+  document.getElementById('username-input').value = '';
+  hideUser(); hidePackages(); hideNotFound();
+  selectedPkg = null; currentUser = null;
+  cardSaved = false; savedLast4 = '——';
+}
+
+function fmtCard(el) { let v = el.value.replace(/\D/g,'').slice(0,16); el.value = v.replace(/(.{4})/g,'$1 ').trim(); }
+function fmtExpiry(el) { let v = el.value.replace(/\D/g,'').slice(0,4); if (v.length >= 3) v = v.slice(0,2) + ' / ' + v.slice(2); el.value = v; }
+
+function renderTx() {
+  const el = document.getElementById('tx-list');
+  if (!transactions.length) { el.innerHTML = '<div class="tx-empty">No transactions yet.<br/>Send your first Robux gift!</div>'; return; }
+  el.innerHTML = transactions.map(tx => {
+    const avatarSrc = tx.user.avatar || makeInitialsAvatar(tx.user.display);
+    const amount = tx.isPremium
+      ? `<span style="color:var(--gold);font-weight:800;font-size:0.85rem;">👑 ${tx.premPlan}</span>`
+      : `<div class="tx-amount">+${tx.pkg.robux.toLocaleString()} R$</div>`;
+    return `
+      <div class="tx-item">
+        <img class="tx-avatar" src="${avatarSrc}" onerror="this.src='${makeInitialsAvatar(tx.user.display)}'"/>
+        <div class="tx-info">
+          <div class="tx-name">${tx.user.display}</div>
+          <div class="tx-date">@${tx.user.name} · ${fmtDate(tx.date)}</div>
+        </div>
+        ${amount}
+      </div>
+    `;
+  }).join('');
+}
+
+function fmtDate(d) { return d.toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+
+function spawnConfetti() {
+  const colors = ['#c9a84c','#22c55e','#0066ff','#ffc107','#e03c31','#9b59b6'];
+  const box = document.getElementById('confetti');
+  box.innerHTML = '';
+  for (let i = 0; i < 90; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const isRect = Math.random() > 0.5;
+    p.style.cssText = `left:${Math.random()*100}%;top:${-10-Math.random()*40}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${isRect?'2px':'50%'};width:${isRect?8:7+Math.random()*5}px;height:${isRect?4:7+Math.random()*5}px;animation-delay:${Math.random()*1.2}s;animation-duration:${1.8+Math.random()*1.5}s;`;
+    box.appendChild(p);
+  }
+  setTimeout(() => box.innerHTML = '', 4500);
+}
+</script>
+</body>
+</html>
